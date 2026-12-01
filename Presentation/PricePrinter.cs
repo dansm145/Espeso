@@ -14,13 +14,14 @@ namespace Espeso.Presentation
                 var p = prices[i];
                 string time = p.TimeUtc.ToLocalTime().ToString("HH:mm");
                 string label = i == 0 ? "NU  " : "    ";
-                Console.WriteLine($"{label}{time}  {p.PriceDkkPerKwh,8:F4} DKK/kWh");
+                Console.WriteLine($"{label}{time}  {p.Price,8:F4} DKK/kWh");
             }
 
             if (prices.Count > 0)
+
             {
-                decimal min = prices.Min(p => p.PriceDkkPerKwh);
-                decimal max = prices.Max(p => p.PriceDkkPerKwh);
+                decimal min = prices.Min(p => p.Price);
+                decimal max = prices.Max(p => p.Price);
                 Console.WriteLine($"Lavest: {min:F4}  Højest: {max:F4} DKK/kWh  ({priceArea})");
             }
         }
