@@ -4,10 +4,15 @@ using System.Text;
 
 namespace Espeso.Models
 {
-    /// <summary>One hourly price point from the API.</summary>
-    public class PriceRecord(DateTime timeUtc, decimal priceDkkPerKwh)
+    public class PriceRecord
     {
-        public DateTime TimeUtc { get; set; }
-        public decimal Price { get; set; } 
+        public DateTime TimeUtc { get; init; }
+        public decimal PricePerKwhDkk { get; init; }
+
+        public PriceRecord(DateTime timeUtc, decimal pricePerKwhDkk)
+        {
+            TimeUtc = timeUtc;
+            PricePerKwhDkk = pricePerKwhDkk;
         }
+    }
 }
