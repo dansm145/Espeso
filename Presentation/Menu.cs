@@ -14,22 +14,22 @@ namespace Espeso.Presentation
         }
         public void OpstilMenu()
         {
-            ElspotClient elspotClient = new ElspotClient();
             decimal aktuelTimePris = HentAktuelTimePris();
+            Login login = new Login();
             Console.WriteLine("Welcome to Espeso!");
             Console.WriteLine("Current kwh price: {0:F2}", aktuelTimePris);
             Console.WriteLine("1. Login");
-            Console.WriteLine("2. Login with a not danish registration nr.");
+            Console.WriteLine("2. Login with a non-danish registration nr.");
             Console.WriteLine("3. Exit");
-            Console.Write("Please select an option: ");
+            Console.Write("Please choose an option: ");
             string input = Console.ReadLine();
             switch (input)
             {
                 case "1":
-                    Login();
+                    login.LoginStart();
                     break;
                 case "2":
-                    LoginAndet();
+                    login.LoginUD();
                     break;
                 case "3":
                     Environment.Exit(0);
@@ -40,19 +40,8 @@ namespace Espeso.Presentation
                     break;
             }
         }
-        private void Login()
-        {
-            Console.Clear();
-            Console.WriteLine("Halløj ");
 
-
-        }
-        private void LoginAndet()
-        {
-            Console.WriteLine("Jeg Mangler");
-        }
-
-        private async Task<decimal> HentAktuelTimePris()
+        private decimal HentAktuelTimePris()
         {
             return new ElspotClient().
                 GetCurrentPriceAsync().

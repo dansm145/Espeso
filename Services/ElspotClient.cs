@@ -15,16 +15,11 @@ public sealed class ElspotClient
     private const string BaseUrl = "https://api.energidataservice.dk/dataset/DayAheadPrices";
     private const string PriceArea = "DK1";   // Jylland/Fyn
     private readonly HttpClient _http;
-
     public ElspotClient() => _http = new HttpClient();
-    public ElspotClient(HttpClient http) => _http = http;
-
     private sealed record ApiResponse([property: JsonPropertyName("records")] List<RawRecord> Records);
-
     private sealed record RawRecord(
         [property: JsonPropertyName("TimeUTC")] DateTime TimeUtc,
         [property: JsonPropertyName("DayAheadPriceDKK")] decimal? DkkPerMwh);
-
     /// <summary>
     /// Gets the CURRENT spot price for a price area, in DKK/kWh.
     /// Uses the exact 15-minute interval covering "now" (no hourly averaging).
