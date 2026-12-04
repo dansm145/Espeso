@@ -50,20 +50,22 @@ namespace Espeso.Presentation
         {
             Console.Clear();
             Console.WriteLine("Enter User Name");
+            bool logedIn = false;
             string userName = Console.ReadLine();
             Console.WriteLine("Enter User PIN");
             string userPin = Console.ReadLine();
-            if (userName != "Service" || userPin != "1234")
+            if (userName == "daniel" && userPin == "1234")
             {
-               do
-               {
+                logedIn = true;
+                do
+                {
                     Console.WriteLine("---Service Personnel Menu---");
                     Console.WriteLine("Hello {0}", userName);
 
-                
-                
-               }
-               while ();
+
+                }
+               while (logedIn == true);
+               
                 Console.WriteLine("Invalid username or PIN. Please try again.");
                LoginService();
                return;
