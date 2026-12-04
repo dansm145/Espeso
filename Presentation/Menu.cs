@@ -20,7 +20,8 @@ namespace Espeso.Presentation
             Console.WriteLine("Current kwh price: {0:F2}", aktuelTimePris);
             Console.WriteLine("1. Login");
             Console.WriteLine("2. Login with a non-danish registration nr.");
-            Console.WriteLine("3. Exit");
+            Console.WriteLine("3. Login as service personnel");
+            Console.WriteLine("4. Exit");
             Console.Write("Please choose an option: ");
             string input = Console.ReadLine();
             switch (input)
@@ -32,6 +33,9 @@ namespace Espeso.Presentation
                     login.LoginUD();
                     break;
                 case "3":
+                    login.LoginService();
+                    break;
+                case "4":
                     Environment.Exit(0);
                     break;
                 default:

@@ -45,5 +45,35 @@ namespace Espeso.Presentation
             Console.WriteLine("Registration number accepted. Please enter your PIN.");
             Console.ReadLine();
         }
+        //Login for service personnel
+        public void LoginService()
+        {
+            Console.Clear();
+            Console.WriteLine("Enter User Name");
+            string userName = Console.ReadLine();
+            Console.WriteLine("Enter User PIN");
+            string userPin = Console.ReadLine();
+            if (userName != "Service" || userPin != "1234")
+            {
+               do
+               {
+                    Console.WriteLine("---Service Personnel Menu---");
+                    Console.WriteLine("Hello {0}", userName);
+
+                
+                
+               }
+               while ();
+                Console.WriteLine("Invalid username or PIN. Please try again.");
+               LoginService();
+               return;
+            }
+     
+
+
+            Console.WriteLine("Enter service personnel PIN:");
+            string pin = Console.ReadLine();
+
+        }
     }
 }
