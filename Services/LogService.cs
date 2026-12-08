@@ -15,13 +15,13 @@ namespace Espeso.Services
             File.AppendAllText(Path.Combine(mappe, "ladeLog.txt"), linje + Environment.NewLine);
         }
 
-        // Kundens egen log: Data/Users/{reg.nr.}/ladeLog.txt
+        // Kundens egen log: Data/Users/{reg.nr.}.txt
         public static void AppendTilBruger(string regNummer, string linje)
         {
             string sikkertNavn = string.Join("_", regNummer.Split(UgyldigeTegn)); // filnavn uden ulovlige tegn
-            string mappe = Path.Combine(AppContext.BaseDirectory, @"..\..\..\Data\Users", sikkertNavn);
+            string mappe = Path.Combine(AppContext.BaseDirectory, @"..\..\..\Data\Users");
             Directory.CreateDirectory(mappe);
-            File.AppendAllText(Path.Combine(mappe, "ladeLog.txt"), linje + Environment.NewLine);
+            File.AppendAllText(Path.Combine(mappe, sikkertNavn + ".txt"), linje + Environment.NewLine);
         }
     }
 }
