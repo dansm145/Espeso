@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Espeso.Models;
 using Espeso.Services;
 
@@ -18,9 +19,28 @@ namespace Espeso.Presentation
             while (true)
             {
                 Console.Clear();
+
                 decimal aktuelTimePris = HentAktuelTimePris();
+                List<PriceRecord> kommendeTimer = HentKommendeTimer();
+                foreach (PriceRecord p in kommendeTimer)
+                {
+                    if (p.TimeUtc <= DateTime.UtcNow)
+                        aktuelTimePris = p.PricePerKwhDkk;
+                }
+
                 Console.WriteLine("Welcome to Espeso!");
                 Console.WriteLine("Current kwh price: {0:F2}", aktuelTimePris);
+                Console.WriteLine();
+                Console.WriteLine("Prices for the next 12 hours (DKK/kWh):");
+
+                var dkZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Copenhagen");
+                foreach (PriceRecord p in kommendeTimer)
+                {
+                    DateTime lokal = TimeZoneInfo.ConvertTimeFromUtc(p.TimeUtc, dkZone);
+                    Console.WriteLine("  {0:HH:mm} - {1:F4} kr/kWh", lokal, p.PricePerKwhDkk);
+                }
+
+                Console.WriteLine();
                 Console.WriteLine("1. Login");
                 Console.WriteLine("2. Login with a non-danish registration nr.");
                 Console.WriteLine("3. Login as service personnel");
@@ -58,6 +78,22 @@ namespace Espeso.Presentation
                 .GetCurrentPriceAsync()
                 .GetAwaiter()
                 .GetResult();
+        }
+
+        private List<PriceRecord> HentKommendeTimer()
+        {
+            try
+            {
+                return new ElspotClient()
+                    .GetUpcomingHoursAsync(12)
+                    .GetAwaiter()
+                    .GetResult();
+            }
+            catch
+            {
+                // Prices unavailable: show menu anyway, just without the list.
+                return new List<PriceRecord>();
+            }
         }
     }
 }
