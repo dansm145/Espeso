@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Espeso.Models;
 using Espeso.Services;
 
@@ -20,18 +21,32 @@ namespace Espeso.Presentation
             {
                 Console.Clear();
 
-                decimal aktuelTimePris = HentAktuelTimePris();
-                List<PriceRecord> kommendeTimer = HentKommendeTimer();
-                foreach (PriceRecord p in kommendeTimer)
+                // Hent alle priser i ÉN kald (sidste 3 timer + kommende 14 timer).
+                List<PriceRecord> alleTimer = new List<PriceRecord>();
+                try
                 {
-                    if (p.TimeUtc <= DateTime.UtcNow)
-                        aktuelTimePris = p.PricePerKwhDkk;
+                    alleTimer = new ElspotClient()
+                        .GetHourlyPricesAsync()
+                        .GetAwaiter()
+                        .GetResult();
                 }
+                catch
+                {
+                    // Prices unavailable: show menu anyway.
+                }
+
+                decimal aktuelTimePris = HentAktuelTimePris(alleTimer);
+                List<PriceRecord> kommendeTimer = HentKommendeTimer(alleTimer);
 
                 Console.WriteLine("Welcome to Espeso!");
                 Console.WriteLine("Current kwh price: {0:F2}", aktuelTimePris);
                 Console.WriteLine();
                 Console.WriteLine("Prices for the next 12 hours (DKK/kWh):");
+
+                if (kommendeTimer.Count == 0)
+                {
+                    Console.WriteLine("  (prices unavailable right now)");
+                }
 
                 var dkZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Copenhagen");
                 foreach (PriceRecord p in kommendeTimer)
@@ -72,28 +87,24 @@ namespace Espeso.Presentation
             }
         }
 
-        private decimal HentAktuelTimePris()
+        private decimal HentAktuelTimePris(List<PriceRecord> alleTimer)
         {
-            return new ElspotClient()
-                .GetCurrentPriceAsync()
-                .GetAwaiter()
-                .GetResult();
+            // Første post der er nu eller tidligere = den aktuelle timepris.
+            PriceRecord? aktuel = alleTimer
+                .Where(p => p.TimeUtc <= DateTime.UtcNow)
+                .OrderByDescending(p => p.TimeUtc)
+                .FirstOrDefault();
+
+            return aktuel?.PricePerKwhDkk ?? 0m;
         }
 
-        private List<PriceRecord> HentKommendeTimer()
+        private List<PriceRecord> HentKommendeTimer(List<PriceRecord> alleTimer)
         {
-            try
-            {
-                return new ElspotClient()
-                    .GetUpcomingHoursAsync(12)
-                    .GetAwaiter()
-                    .GetResult();
-            }
-            catch
-            {
-                // Prices unavailable: show menu anyway, just without the list.
-                return new List<PriceRecord>();
-            }
+            return alleTimer
+                .Where(p => p.TimeUtc > DateTime.UtcNow)
+                .OrderBy(p => p.TimeUtc)
+                .Take(12)
+                .ToList();
         }
     }
 }
