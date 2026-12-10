@@ -2,3 +2,7 @@ START: 2026-12-09 09:43:14
 STOP:  2026-12-09 09:46:26 | Lade tid: 00:03:11 | Energi: 0,053 kWh | Pris: 0,09 DKK
 START: 2026-12-09 09:47:53
 STOP:  2026-12-09 09:48:45 | Lade tid: 00:00:52 | Energi: 0,015 kWh | Pris: 0,02 DKK
+START: 2026-12-10 13:09:28
+STOP:  2026-12-10 13:10:22 | Lade tid: 00:00:53 | Energi: 0,015 kWh | Pris: 0,02 DKK
+START: 2026-12-10 13:18:17
+STOP:  2026-12-10 13:18:25 | Lade tid: 00:00:07 | Energi: 0,002 kWh | Pris: 0,00 DKK

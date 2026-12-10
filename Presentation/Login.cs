@@ -10,10 +10,8 @@ namespace Espeso.Presentation
     public class Login
     {
         private const string StanderId = "SN-001";   // denne ladestanders ID
-
         private readonly BrugerRegistry registry = new BrugerRegistry();
         private readonly ServiceLog serviceLog = new ServiceLog();
-
         // login for danish registration numbers
         public string LoginStart()
         {
@@ -21,42 +19,34 @@ namespace Espeso.Presentation
             Console.WriteLine("Enter Registration Number:");
             // Always read reg.nr. as if caps lock was on.
             string regNumber = Console.ReadLine()?.Trim().ToUpperInvariant();
-
             if (!EuPlateValidator.Validate(regNumber, "DK"))
             {
                 Console.WriteLine("Registration number cannot be empty. The registration number must be 7 characters long. Please try again.");
                 Console.ReadKey();
                 return null;                    // fejl: intet reg.nr. tilbage
             }
-
             return LoginEllerOpret(regNumber, "DK");
         }
-
         // login for non-danish registration numbers
         public string LoginUD()
         {
             Console.Clear();
             Console.WriteLine("Enter your EU plate code (e.g. D, S, NL):");
             string countryCode = Console.ReadLine()?.Trim().ToUpperInvariant();
-
             Console.WriteLine("Enter registration number:");
             string regNumber = Console.ReadLine()?.Trim().ToUpperInvariant();
-
             if (!EuPlateValidator.Validate(regNumber, countryCode))
             {
                 Console.WriteLine("Invalid registration number for that country. Please try again.");
                 Console.ReadKey();
                 return null;
             }
-
             return LoginEllerOpret(regNumber, countryCode);
         }
-
         // shared: check brugere.json, register if unknown
         private string LoginEllerOpret(string regNumber, string countryCode)
         {
             Bruger bruger = registry.FindBruger(regNumber, countryCode);
-
             if (bruger == null)
             {
                 Console.WriteLine("No user found with this registration number.");
@@ -67,26 +57,21 @@ namespace Espeso.Presentation
                     Console.ReadKey();
                     return null;
                 }
-
                 OpretNyBruger(regNumber, countryCode);
                 Console.WriteLine("Registration complete. You are now logged in.");
                 return regNumber;
             }
-
             Console.WriteLine("Registration number accepted. Please enter your PIN.");
             string pin = Console.ReadLine();
-
             if (!registry.TjekPin(bruger, pin))
             {
                 Console.WriteLine("Invalid PIN. Please try again.");
                 Console.ReadKey();
                 return null;
             }
-
             Console.WriteLine("Login successful.");
             return regNumber;
         }
-
         private void OpretNyBruger(string regNumber, string countryCode)
         {
             string pin;
@@ -96,10 +81,8 @@ namespace Espeso.Presentation
                 pin = Console.ReadLine();
                 Console.Write("Confirm your PIN: ");
                 string confirm = Console.ReadLine();
-
                 if (pin.Length == 4 && pin == confirm)
                     break;
-
                 Console.WriteLine("PIN must be 4 digits and match the confirmation. Please try again.");
             }
 
@@ -110,15 +93,13 @@ namespace Espeso.Presentation
         // login for service personnel - PIN læses (hashed) fra Data/ServicePersoner.json
         public bool LoginService()
         {
-            string sti = Path.Combine("Data", "ServicePersoner.json");
-
+            string sti = Path.Combine(AppContext.BaseDirectory, "Data", "ServicePersoner.json");
             if (!File.Exists(sti))
             {
                 Console.WriteLine("Service user file not found: " + sti);
                 Console.ReadKey();
                 return false;
             }
-
             string gemtHash;
             try
             {
@@ -131,18 +112,15 @@ namespace Espeso.Presentation
                 Console.ReadKey();
                 return false;
             }
-
             Console.Clear();
             Console.WriteLine("Enter Service PIN:");
             string servicePin = Console.ReadLine()?.Trim() ?? "";
-
             if (HashPin(servicePin) != gemtHash)
             {
                 Console.WriteLine("Invalid PIN. Please try again.");
                 Console.ReadKey();
                 return false;
             }
-
             bool loggedIn = true;
             while (loggedIn)
             {
@@ -160,7 +138,6 @@ namespace Espeso.Presentation
                 TimeSpan total = TimeSpan.FromMinutes(serviceLog.SamletLadetidMinutter(StanderId));
                 Console.WriteLine("Total charge time on this charger: {0} t {1:00} min {2:00} sec",
                     (int)total.TotalHours, total.Minutes, total.Seconds);
-
                 Console.WriteLine();
                 Console.WriteLine("1. Register visual inspection check");
                 Console.WriteLine("2. Register service/repair");
@@ -197,13 +174,11 @@ namespace Espeso.Presentation
             }
             return true;
         }
-
         private static string HashPin(string pin)
         {
             byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(pin));
             return Convert.ToHexString(bytes);
         }
-
         private void VisServiceHistorik()
         {
             Console.Clear();

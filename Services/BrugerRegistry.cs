@@ -38,8 +38,8 @@ namespace Espeso.Services
 
         public Bruger FindBruger(string regNummer, string landekode)
         {
-            Console.WriteLine("[DEBUG] læser fra: " + Path.GetFullPath(FilePath));
-            Console.WriteLine("[DEBUG] fil findes: " + File.Exists(FilePath));
+            //Console.WriteLine("[DEBUG] læser fra: " + Path.GetFullPath(FilePath));
+            //Console.WriteLine("[DEBUG] fil findes: " + File.Exists(FilePath));
 
             foreach (Bruger b in HentAlle())
             {
